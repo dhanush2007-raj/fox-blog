@@ -464,3 +464,53 @@ def test_live_dynamic_stats_and_created_blog_visibility():
     assert client.get("/@oled-dev/").status_code == 200
     assert client.get("/dashboard/stats/").json()["home_views"] == 1
 
+
+@pytest.mark.django_db
+def test_push_local_blog_management_command(tmp_path):
+    import sqlite3
+    from django.contrib.auth.hashers import make_password
+    from django.core.management import call_command
+
+    src_db = tmp_path / "source.sqlite3"
+    conn = sqlite3.connect(str(src_db))
+    conn.executescript(
+        """
+        CREATE TABLE auth_user (
+            id INTEGER PRIMARY KEY, password TEXT, last_login TEXT, is_superuser INTEGER,
+            username TEXT, first_name TEXT, last_name TEXT, email TEXT, is_staff INTEGER,
+            is_active INTEGER, date_joined TEXT
+        );
+        CREATE TABLE blogs_blog (
+            id INTEGER PRIMARY KEY, owner_id INTEGER, slug TEXT, title TEXT, tagline TEXT,
+            home_content TEXT, nav_links TEXT, footer_text TEXT, language TEXT, theme TEXT,
+            color_mode TEXT, footer_fox_mark TEXT, custom_css TEXT, show_reading_time INTEGER,
+            show_nods INTEGER, show_views INTEGER, home_views INTEGER, created_at TEXT
+        );
+        CREATE TABLE blogs_post (
+            id INTEGER PRIMARY KEY, blog_id INTEGER, title TEXT, slug TEXT, content TEXT,
+            tags TEXT, language TEXT, meta_description TEXT, canonical_url TEXT,
+            published_at TEXT, is_page INTEGER, is_published INTEGER, is_pinned INTEGER,
+            show_in_discover INTEGER, views INTEGER, nods INTEGER, created_at TEXT, updated_at TEXT
+        );
+        """
+    )
+    pw_hash = make_password("synced-secret-password")
+    conn.execute(
+        "INSERT INTO auth_user VALUES (1, ?, NULL, 0, 'migrated_user', '', '', '', 0, 1, '2026-12-28T00:00:00Z')",
+        (pw_hash,),
+    )
+    conn.execute(
+        "INSERT INTO blogs_blog VALUES (1, 1, 'migrated-fox', 'Migrated Fox', 'Notes', 'Hello home', 'Home|/', 'Footer', 'en', 'oled', 'dark', '^•ᴥ•^', '', 1, 1, 0, 0, '2026-12-28T00:00:00Z')"
+    )
+    conn.execute(
+        "INSERT INTO blogs_post VALUES (1, 1, 'Synced Hello', 'synced-hello', 'Body text', 'intro', 'en', '', '', '2026-12-28T10:00:00+00:00', 0, 1, 0, 1, 0, 0, '2026-12-28T10:00:00Z', '2026-12-28T10:00:00Z')"
+    )
+    conn.commit()
+    conn.close()
+
+    call_command("push_local_blog", slug="migrated-fox", source=str(src_db), allow_sqlite_target=True)
+    blog = Blog.objects.get(slug="migrated-fox")
+    assert blog.title == "Migrated Fox"
+    assert blog.owner.check_password("synced-secret-password")
+    assert blog.posts.filter(slug="synced-hello", is_published=True).exists()
+

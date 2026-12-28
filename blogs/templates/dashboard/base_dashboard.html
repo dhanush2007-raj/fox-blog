@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="{{ blog.language|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
+  <title>{{ page_title|default:"Dashboard | Fox Blog" }}</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <style data-name="fox-admin">{{ inline_css|safe }}</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header>
+    <a class="title" href="/dashboard/">
+      <h1>{{ fox_svg|safe }}<span>{{ blog.title }} &middot; Dashboard</span></h1>
+    </a>
+    <nav aria-label="Dashboard navigation">
+      <div>
+        <a href="/dashboard/" {% if active_tab == 'home' %}aria-current="page" style="font-weight:bold;"{% endif %}>Home</a>
+        <a href="/dashboard/posts/" {% if active_tab == 'posts' %}aria-current="page" style="font-weight:bold;"{% endif %}>Posts &amp; Pages</a>
+        <a href="/dashboard/files/" {% if active_tab == 'files' %}aria-current="page" style="font-weight:bold;"{% endif %}>Files</a>
+        <a href="/dashboard/theme/" {% if active_tab == 'theme' %}aria-current="page" style="font-weight:bold;"{% endif %}>Theme &amp; CSS</a>
+        <a href="/dashboard/analytics/" {% if active_tab == 'analytics' %}aria-current="page" style="font-weight:bold;"{% endif %}>Analytics</a>
+        <a href="/dashboard/export/" {% if active_tab == 'export' %}aria-current="page" style="font-weight:bold;"{% endif %}>Export &amp; Account</a>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <a href="/@{{ blog.slug }}/" target="_blank" rel="noopener">View /@{{ blog.slug }}/ &nearr;</a>
+        <form method="post" action="/logout/" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit">Log out</button>
+        </form>
+      </div>
+    </nav>
+  </header>
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>Fox Blog Dashboard <span class="fox-mark fox-perked" title="Fox Blog" aria-hidden="true"></span> &middot; Django edition.</p>
+  </footer>
+</body>
+</html>

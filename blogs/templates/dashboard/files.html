@@ -1,0 +1,43 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block content %}
+{% if notice %}<div class="message success" role="status">{{ notice }}</div>{% endif %}
+{% if error %}<div class="message error" role="alert">{{ error }}</div>{% endif %}
+
+<h2>Developer Files, Media &amp; Datasets</h2>
+<p class="muted">
+  Upload images (<code>png</code>, <code>jpg</code>, <code>webp</code>, <code>gif</code>), videos (<code>mp4</code>, <code>webm</code>), datasets (<code>csv</code>, <code>tsv</code>, <code>json</code>, <code>jsonl</code>, <code>parquet</code>), archives (<code>zip</code>, <code>tar</code>, <code>gz</code>), code files, or PDFs — then paste the snippet straight into any Markdown post.
+</p>
+
+<form method="post" action="/dashboard/files/" enctype="multipart/form-data">
+  {% csrf_token %}
+  <label for="asset_file">Upload File (max 15 MB)</label>
+  <input id="asset_file" name="asset_file" type="file" required>
+  <p style="margin-top: 10px;"><button type="submit" class="primary">Upload File</button></p>
+</form>
+
+<hr>
+
+<h3>Your Uploaded Files</h3>
+{% if attachments %}
+<ul class="post-list">
+  {% for att in attachments %}
+  <li style="flex-direction: column; align-items: stretch; gap: 6px;">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px;">
+      <span>
+        <a href="{{ att.serve_url }}" target="_blank" rel="noopener"><strong>{{ att.original_name }}</strong></a>
+        <span class="badge">{{ att.category }}</span>
+        <span class="muted" style="font-size:0.85em;">{{ att.human_size }}</span>
+      </span>
+      <form method="post" action="/dashboard/files/{{ att.pk }}/delete/" style="margin:0;">
+        {% csrf_token %}
+        <button type="submit" class="danger">Delete</button>
+      </form>
+    </div>
+    <input type="text" readonly value="{{ att.embed_snippet }}" aria-label="Markdown snippet for {{ att.original_name }}" style="font-family:Consolas, Menlo, monospace; font-size:0.86em;">
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">No files uploaded yet. Upload a dataset, ZIP archive, code file, image, or short video above to get a ready-to-paste Markdown snippet.</p>
+{% endif %}
+{% endblock %}

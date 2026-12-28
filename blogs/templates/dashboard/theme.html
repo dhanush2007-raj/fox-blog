@@ -1,0 +1,62 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block content %}
+{% if notice %}<div class="message success" role="status">{{ notice }}</div>{% endif %}
+
+<h2>Theme &amp; Custom CSS</h2>
+<p class="muted">Pick a built-in preset (including <strong>True OLED Black</strong> at <code>#000000</code>), choose light/dark mode, or write custom CSS overrides below.</p>
+
+<form method="post" action="/dashboard/theme/">
+  {% csrf_token %}
+
+  <label>Built-in Theme Preset</label>
+  <div class="theme-grid">
+    {% for key, t in themes.items %}
+    <div class="theme-option">
+      <label class="inline" style="margin:0; font-weight:bold;">
+        <input type="radio" name="theme" value="{{ key }}" {% if blog.theme == key %}checked{% endif %}>
+        {{ t.name }}
+      </label>
+      <p class="muted" style="font-size:0.84em; margin:4px 0;">{{ t.description }}</p>
+      <div class="swatch-row" aria-hidden="true">
+        <span class="swatch" style="background:{{ t.light.background }};"></span>
+        <span class="swatch" style="background:{{ t.light.link }};"></span>
+        <span class="swatch" style="background:{{ t.dark.background }};"></span>
+        <span class="swatch" style="background:{{ t.dark.link }};"></span>
+        <span class="swatch" style="background:{{ t.dark.accent }};"></span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <label for="color_mode">Color Mode</label>
+      <select id="color_mode" name="color_mode">
+        <option value="auto" {% if blog.color_mode == 'auto' %}selected{% endif %}>Auto (follow device light/dark)</option>
+        <option value="light" {% if blog.color_mode == 'light' %}selected{% endif %}>Always Light</option>
+        <option value="dark" {% if blog.color_mode == 'dark' %}selected{% endif %}>Always Dark</option>
+      </select>
+    </div>
+    <div>
+      <label for="footer_fox_mark">Animated Footer Fox Mark</label>
+      <select id="footer_fox_mark" name="footer_fox_mark">
+        {% for glyph, meta in fox_marks.items %}
+          <option value="{{ glyph }}" {% if blog.footer_fox_mark == glyph %}selected{% endif %}>{{ meta.2 }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <label>Reader Toggles</label>
+  <div>
+    <label class="inline"><input type="checkbox" name="show_reading_time" value="1" {% if blog.show_reading_time %}checked{% endif %}> Show reading time</label>
+    <label class="inline"><input type="checkbox" name="show_nods" value="1" {% if blog.show_nods %}checked{% endif %}> Show minimal dot Fox Nod button</label>
+    <label class="inline"><input type="checkbox" name="show_views" value="1" {% if blog.show_views %}checked{% endif %}> Show public view count</label>
+  </div>
+
+  <label for="custom_css">Custom CSS Overrides</label>
+  <textarea id="custom_css" name="custom_css" rows="9" class="code-input" placeholder=":root { --width: 720px; }">{{ blog.custom_css }}</textarea>
+
+  <p style="margin-top: 14px;"><button type="submit" class="primary">Save Theme &amp; CSS</button></p>
+</form>
+{% endblock %}

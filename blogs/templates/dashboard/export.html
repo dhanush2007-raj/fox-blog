@@ -1,0 +1,47 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block content %}
+{% if notice %}<div class="message success" role="status">{{ notice }}</div>{% endif %}
+{% if error %}<div class="message error" role="alert">{{ error }}</div>{% endif %}
+
+<h2>Export Your Blog</h2>
+<p class="muted">Download your entire blog (home.md, posts, pages, drafts, and custom.css) as plain Markdown files inside a standard ZIP archive.</p>
+<p style="display:flex; flex-wrap:wrap; gap:8px;">
+  <a class="btn primary" href="/dashboard/export/markdown.zip">Download Markdown Archive (.zip)</a>
+  <a class="btn" href="/@{{ blog.slug }}/rss.xml">RSS Feed</a>
+  <a class="btn" href="/@{{ blog.slug }}/atom.xml">Atom Feed</a>
+</p>
+
+<hr>
+
+<h2>Import Markdown Note</h2>
+<form method="post" action="/dashboard/export/" enctype="multipart/form-data">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="import_md">
+  <label for="md_file">Upload a <code>.md</code> file</label>
+  <input id="md_file" name="md_file" type="file" accept=".md,.markdown,.txt">
+  <label for="md_paste">Or paste Markdown (supports YAML <code>---</code> or Bear <code>___</code> frontmatter)</label>
+  <textarea id="md_paste" name="md_paste" rows="6" class="code-input" placeholder="---&#10;title: Imported Note&#10;tags: notes&#10;---&#10;&#10;Your text here."></textarea>
+  <p style="margin-top: 10px;"><button type="submit">Import into Editor</button></p>
+</form>
+
+<hr>
+
+<h2>Change Password</h2>
+<form method="post" action="/dashboard/export/">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="change_password">
+  <label for="current_password">Current Password</label>
+  <input id="current_password" name="current_password" type="password" required>
+  <div class="grid-2">
+    <div>
+      <label for="new_password">New Password (min 10 chars)</label>
+      <input id="new_password" name="new_password" type="password" minlength="10" required>
+    </div>
+    <div>
+      <label for="confirm_password">Confirm New Password</label>
+      <input id="confirm_password" name="confirm_password" type="password" minlength="10" required>
+    </div>
+  </div>
+  <p style="margin-top: 10px;"><button type="submit" class="primary">Update Password</button></p>
+</form>
+{% endblock %}

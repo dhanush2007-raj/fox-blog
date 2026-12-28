@@ -1,0 +1,48 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block content %}
+{% if notice %}<div class="message success" role="status">{{ notice }}</div>{% endif %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+  <h2 style="margin:0;">Posts</h2>
+  <a class="btn primary" href="/dashboard/posts/new/">+ New Post / Page</a>
+</div>
+
+{% if posts %}
+<ul class="post-list">
+  {% for p in posts %}
+  <li>
+    <span class="p-date"><time datetime="{{ p.published_at|date:'Y-m-d' }}">{{ p.published_at|date:'Y-m-d' }}</time></span>
+    <span class="p-title">
+      <a href="/dashboard/posts/{{ p.pk }}/edit/">{{ p.title }}</a>
+      {% if not p.is_published %}<span class="badge">draft</span>{% endif %}
+      {% if p.is_pinned %}<span class="badge pin">pinned</span>{% endif %}
+    </span>
+    <span class="p-meta">{{ p.views }} views &middot; {{ p.nods }} nods</span>
+    <a href="{{ p.get_absolute_url }}" target="_blank" rel="noopener">View</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">No posts yet. Click "+ New Post / Page" to start writing.</p>
+{% endif %}
+
+<h2>Static Pages</h2>
+{% if pages %}
+<ul class="post-list">
+  {% for p in pages %}
+  <li>
+    <span class="p-date"><time datetime="{{ p.published_at|date:'Y-m-d' }}">{{ p.published_at|date:'Y-m-d' }}</time></span>
+    <span class="p-title">
+      <a href="/dashboard/posts/{{ p.pk }}/edit/">{{ p.title }}</a>
+      <span class="badge">page</span>
+      {% if not p.is_published %}<span class="badge">draft</span>{% endif %}
+    </span>
+    <span class="p-meta">{{ p.get_absolute_url }}</span>
+    <a href="{{ p.get_absolute_url }}" target="_blank" rel="noopener">View</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">No static pages yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Privacy Policy</h1>
+
+<p>Fox Blog is designed from the ground up to collect as little data as possible.</p>
+
+<h2>For Readers</h2>
+<ul>
+  <li><strong>Zero cookies on public pages:</strong> Reading any blog post or browsing Discovery sets no browser cookies.</li>
+  <li><strong>Zero third-party trackers:</strong> No ad networks, analytics pixels, or external JavaScript libraries are loaded.</li>
+  <li><strong>Cookie-free views &amp; Fox Nods:</strong> Daily unique view counts and dot Fox Nods are deduplicated using a daily-rotated one-way cryptographic hash. Raw IP addresses are never saved in the database.</li>
+</ul>
+
+<h2>For Blog Authors</h2>
+<ul>
+  <li>When you create an account, we store your username, a salted cryptographic hash of your password, and the posts, settings, and files you explicitly upload.</li>
+  <li>Dashboard login uses a strict <code>HttpOnly</code>, <code>SameSite=Lax</code> session cookie solely to keep you signed in.</li>
+  <li>You can export your posts anytime and delete any post or uploaded file permanently from your dashboard.</li>
+</ul>
+
+<p>Fox Blog is built and maintained by <strong>Dhanush Raj</strong>. We never sell or share user data.</p>
+{% endblock %}

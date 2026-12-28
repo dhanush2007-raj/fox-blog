@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="{% if blog %}{{ blog.language|default:'en' }}{% else %}en{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
+  <title>{{ page_title|default:"Fox Blog" }}</title>
+  <meta name="description" content="{{ meta_description|default:'A simple home for writing, code, datasets, and files.' }}">
+  <meta property="og:site_name" content="{% if blog %}{{ blog.title }}{% else %}Fox Blog{% endif %}">
+  <meta property="og:title" content="{{ page_title|default:'Fox Blog' }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:url" content="{{ root_url }}{{ request.path }}">
+  <meta property="og:description" content="{{ meta_description|default:'A simple home for writing, code, datasets, and files.' }}">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="{% block canonical %}{{ root_url }}{{ request.path }}{% endblock %}">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  {% if blog %}
+    <link rel="alternate" type="application/rss+xml" title="{{ blog.title }} RSS" href="/@{{ blog.slug }}/rss.xml">
+    <link rel="alternate" type="application/atom+xml" title="{{ blog.title }} Atom" href="/@{{ blog.slug }}/atom.xml">
+  {% else %}
+    <link rel="alternate" type="application/rss+xml" title="Fox Blog Discovery RSS" href="/discover/rss.xml">
+  {% endif %}
+  {% if jsonld %}<script type="application/ld+json">{{ jsonld|safe }}</script>{% endif %}
+  <style data-name="fox-default">{{ inline_css|safe }}</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header>
+    {% if blog %}
+      <a class="title" href="/@{{ blog.slug }}/">
+        <h1>{{ fox_svg|safe }}<span>{{ blog.title }}</span></h1>
+      </a>
+      <nav aria-label="Blog navigation">
+        <div>
+          {% for label, href in nav_links %}
+            <a href="{{ href }}">{{ label }}</a>
+          {% endfor %}
+        </div>
+        <div>
+          <a href="/discover/">Discover</a>
+          {% if request.user.is_authenticated %}<a href="/dashboard/">Dashboard</a>{% endif %}
+        </div>
+      </nav>
+    {% else %}
+      <a class="title" href="/">
+        <h1>{{ fox_svg|safe }}<span>Fox Blog</span></h1>
+      </a>
+    {% endif %}
+  </header>
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    {% if blog %}
+      <p>{{ blog.footer_text }} <span class="fox-mark fox-perked" title="Fox Blog" aria-hidden="true"></span></p>
+      <p>
+        <a href="/@{{ blog.slug }}/rss.xml">RSS</a> ·
+        <a href="/@{{ blog.slug }}/atom.xml">Atom</a> ·
+        <a href="/discover/">Discover</a> ·
+        <a href="{% if request.user.is_authenticated %}/dashboard/{% else %}/login/{% endif %}">Dashboard</a>
+      </p>
+    {% else %}
+      <p><em>Built and maintained by Dhanush Raj.</em> <span class="fox-mark fox-perked" title="Fox Blog" aria-hidden="true"></span></p>
+      <p>
+        <a href="/privacy/">Privacy Policy</a> |
+        <a href="/terms/">Terms of Service</a> |
+        <a href="/code-of-conduct/">Code of Conduct</a> |
+        <a href="/discover/">Discover</a> |
+        <a href="{% if request.user.is_authenticated %}/dashboard/{% else %}/login/{% endif %}">Dashboard</a>
+      </p>
+    {% endif %}
+  </footer>
+</body>
+</html>

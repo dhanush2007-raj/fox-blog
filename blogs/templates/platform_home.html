@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>A simple home for writing and sharing code.</h2>
+<h3>Write in Markdown. Publish posts, code, datasets, and files.</h3>
+
+<nav aria-label="Platform actions" style="margin: 1em 0 1.4em;">
+  <a href="/write/"><strong>Start writing</strong></a>
+  {% if request.user.is_authenticated %}
+    <a href="/dashboard/">Dashboard</a>
+    {% if user_blog %}<a href="/@{{ user_blog.slug }}/">My Blog (/@{{ user_blog.slug }}/)</a>{% endif %}
+  {% else %}
+    <a href="/signup/">Sign up</a>
+    <a href="/login/">Log in</a>
+  {% endif %}
+  <a href="/discover/">Discover</a>
+  <a href="/code-of-conduct/">Code of Conduct</a>
+</nav>
+
+<p>Built for developers and independent writers who want a clean place to publish notes, essays, code, datasets, archives, images, and short videos.</p>
+
+<ul>
+  <li>Plain Markdown with syntax-highlighted code blocks, tables, and footnotes</li>
+  <li>Attach datasets (CSV, JSON, Parquet), ZIP archives, source files, images, and short videos</li>
+  <li>Built-in RSS and Atom feeds plus a shared Discovery feed</li>
+  <li>Export all your posts and drafts anytime from your dashboard</li>
+</ul>
+
+{% if recent_blogs %}
+<h3>Blogs on Fox Blog</h3>
+<ul class="blog-posts">
+  {% for b in recent_blogs %}
+  <li>
+    <span class="post-date"><a href="/@{{ b.slug }}/">/@{{ b.slug }}/</a></span>
+    <span><a href="/@{{ b.slug }}/"><strong>{{ b.title }}</strong></a>{% if b.tagline %} <span class="muted">— {{ b.tagline }}</span>{% endif %}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

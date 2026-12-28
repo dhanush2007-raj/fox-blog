@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block og_type %}article{% endblock %}
+{% block canonical %}{% if post.canonical_url %}{{ post.canonical_url }}{% else %}{{ root_url }}{{ post.get_absolute_url }}{% endif %}{% endblock %}
+{% block content %}
+<article>
+  {% if not post.is_published %}
+    <div class="message">Draft preview — visible only to you. <a href="/dashboard/posts/{{ post.pk }}/edit/">Edit post</a></div>
+  {% endif %}
+
+  <h1>{{ post.title }}</h1>
+
+  {% if not post.is_page %}
+  <div class="post-meta">
+    <span><time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:'Y-m-d' }}</time></span>
+    {% if blog.show_reading_time %}<span>&middot; {{ reading_minutes }} min read</span>{% endif %}
+    {% if blog.show_views %}<span>&middot; {{ post.views }} views</span>{% endif %}
+    {% if is_owner %}<span>&middot; <a href="/dashboard/posts/{{ post.pk }}/edit/">Edit</a></span>{% endif %}
+  </div>
+  {% endif %}
+
+  <div class="post-body">
+    {{ html_body|safe }}
+  </div>
+
+  {% if post.tag_list %}
+  <div class="tags" aria-label="Tags">
+    {% for t in post.tag_list %}
+      <a class="tag" href="/@{{ blog.slug }}/blog/?tag={{ t|urlencode }}">#{{ t }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if not post.is_page and post.is_published and blog.show_nods %}
+  <div class="nod-row" id="nod">
+    <form method="post" action="/nod/{{ post.pk }}/">
+      <input type="hidden" name="nod_token" value="{{ nod_token }}">
+      <button
+        class="nod-button{% if already_nodded %} nodded{% endif %}"
+        type="submit"
+        data-tooltip="{% if already_nodded %}Fox Nod ({{ post.nods }}) · Un-nod{% else %}Fox Nod ({{ post.nods }}){% endif %}"
+        title="{% if already_nodded %}Fox Nod ({{ post.nods }}) — click to un-nod{% else %}Fox Nod ({{ post.nods }}){% endif %}"
+        aria-pressed="{% if already_nodded %}true{% else %}false{% endif %}"
+        aria-label="{% if already_nodded %}Remove Fox Nod{% else %}Fox Nod{% endif %} ({{ post.nods }})"
+      ><span class="nod-dot" aria-hidden="true"></span></button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if newer_post or older_post %}
+  <nav class="post-nav" aria-label="Adjacent posts">
+    <div>{% if newer_post %}&larr; <a href="{{ newer_post.get_absolute_url }}">{{ newer_post.title }}</a>{% endif %}</div>
+    <div>{% if older_post %}<a href="{{ older_post.get_absolute_url }}">{{ older_post.title }}</a> &rarr;{% endif %}</div>
+  </nav>
+  {% endif %}
+</article>
+{% endblock %}

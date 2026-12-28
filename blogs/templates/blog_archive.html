@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{% if active_tag %}Posts tagged #{{ active_tag }}{% else %}Blog{% endif %}</h2>
+
+<form class="search-bar" method="get" action="/@{{ blog.slug }}/blog/" role="search">
+  {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag }}">{% endif %}
+  <input type="search" name="q" value="{{ query }}" placeholder="Search posts..." aria-label="Search posts">
+  <button type="submit">Search</button>
+  {% if query or active_tag %}<a href="/@{{ blog.slug }}/blog/" style="align-self:center; font-size:0.9em;">Clear</a>{% endif %}
+</form>
+
+{% if tags %}
+<div class="tags" aria-label="Filter by tag">
+  {% for tag_name, count in tags %}
+    <a class="tag {% if active_tag == tag_name %}active{% endif %}" href="/@{{ blog.slug }}/blog/?tag={{ tag_name|urlencode }}">#{{ tag_name }} ({{ count }})</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if posts %}
+<ul class="blog-posts">
+  {% for post in posts %}
+  <li>
+    <span class="post-date"><time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:'Y-m-d' }}</time></span>
+    <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>{% if post.is_pinned %}<span class="badge pin">pinned</span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">No posts found matching that filter.</p>
+{% endif %}
+{% endblock %}

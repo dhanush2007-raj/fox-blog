@@ -1,0 +1,33 @@
+[project]
+name = "fox-blog"
+version = "2.0.0"
+description = "Fox Blog — a privacy-first, zero-bloat, multi-user Django blogging platform inspired by Bear Blog."
+requires-python = ">=3.11"
+dependencies = [
+    "django>=5.2",
+    "dj-database-url>=2.3.0",
+    "psycopg[binary]>=3.2.0",
+    "markdown>=3.7",
+    "nh3>=0.2.21",
+    "pygments>=2.19.1",
+    "waitress>=3.0.2",
+    "gunicorn>=23.0.0",
+    "whitenoise>=6.8.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-django>=4.11.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["config*", "blogs*"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+pythonpath = ["."]

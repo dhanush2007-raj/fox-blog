@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Start writing</h2>
+<p class="muted">
+  Write and preview in plain Markdown right away — no sign-up required until you publish.
+</p>
+
+{% if error %}<div class="message error" role="alert">{{ error }}</div>{% endif %}
+
+<form method="post" action="/write/">
+  {% csrf_token %}
+
+  <div class="sticky-controls">
+    <button type="submit" name="action" value="preview">Preview</button>
+    <button type="submit" name="action" value="publish" class="primary">{% if request.user.is_authenticated %}Publish to /@{{ blog.slug }}/{% else %}Claim Blog &amp; Publish{% endif %}</button>
+  </div>
+
+  <label for="title">Post Title</label>
+  <input id="title" name="title" type="text" value="{{ form_state.title }}" placeholder="What did you build or learn today?" required autofocus>
+
+  <div class="grid-2">
+    <div>
+      <label for="tags">Tags (comma-separated, optional)</label>
+      <input id="tags" name="tags" type="text" value="{{ form_state.tags }}" placeholder="python, notes, buildlog">
+    </div>
+    <div>
+      <label for="language">Language Code</label>
+      <input id="language" name="language" type="text" value="{{ form_state.language }}" placeholder="en">
+    </div>
+  </div>
+
+  <label for="content">Content (Markdown)</label>
+  <textarea id="content" name="content" class="editor-body" placeholder="Write plainly in Markdown. Code blocks, tables, footnotes, and links all work out of the box...">{{ form_state.content }}</textarea>
+
+  {% if not request.user.is_authenticated %}
+  <details class="attributes" open style="margin-top: 16px;">
+    <summary>Ready to publish? Claim your Fox Blog handle (1 step, only needed on Publish)</summary>
+    <div class="grid-2">
+      <div>
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" value="{{ form_state.username }}" autocomplete="username" placeholder="dhanush">
+      </div>
+      <div>
+        <label for="blog_slug">Blog Handle (/@handle/)</label>
+        <input id="blog_slug" name="blog_slug" type="text" value="{{ form_state.blog_slug }}" placeholder="leave blank to use username">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label for="blog_title">Blog Title (optional)</label>
+        <input id="blog_title" name="blog_title" type="text" value="{{ form_state.blog_title }}" placeholder="My Fox Blog">
+      </div>
+      <div>
+        <label for="password">Password (min 10 chars)</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 10 characters">
+      </div>
+    </div>
+    <p class="muted" style="font-size:0.86em; margin-bottom:0;">
+      Already have a Fox Blog? <a href="/login/?next=/write/">Log in</a> to publish straight to your blog.
+    </p>
+  </details>
+  {% endif %}
+</form>
+
+{% if preview_html %}
+<section class="preview-box" aria-label="Live Markdown Preview">
+  <p class="muted" style="margin-top:0;">Preview (not published yet):</p>
+  <h1>{{ form_state.title|default:"Untitled" }}</h1>
+  {{ preview_html|safe }}
+</section>
+{% endif %}
+{% endblock %}

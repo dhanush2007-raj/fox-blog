@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Log in to Fox Blog</h2>
+
+{% if error %}<div class="message error" role="alert">{{ error }}</div>{% endif %}
+
+<form method="post" action="/login/">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next_url }}">
+
+  <label for="username">Username</label>
+  <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+  <p style="margin-top: 14px;">
+    <button type="submit" class="primary">Log in</button>
+    <a href="/signup/" style="margin-left: 12px;">Create a new blog</a>
+  </p>
+</form>
+{% endblock %}

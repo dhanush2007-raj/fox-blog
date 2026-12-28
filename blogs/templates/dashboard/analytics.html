@@ -1,0 +1,36 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block content %}
+<h2>Analytics</h2>
+<p class="muted">Live daily-deduplicated views and Fox Nods from SQLite/PostgreSQL.</p>
+
+<div class="stat-cards">
+  <div class="stat-card"><div class="num">{{ totals.total_views }}</div><div class="lbl">Total Unique Views</div></div>
+  <div class="stat-card"><div class="num">{{ totals.home_views }}</div><div class="lbl">Blog Home Views</div></div>
+  <div class="stat-card"><div class="num">{{ totals.post_views }}</div><div class="lbl">Post Views</div></div>
+  <div class="stat-card"><div class="num">{{ totals.total_nods }}</div><div class="lbl">Fox Nods</div></div>
+  <div class="stat-card"><div class="num">{{ totals.published_posts }}</div><div class="lbl">Published Posts</div></div>
+</div>
+
+<div class="stat-lists">
+  <div>
+    <h3>Top Posts by Views</h3>
+    {% if top_views %}
+    <ul>
+      {% for item in top_views %}
+      <li><a href="{{ item.get_absolute_url }}">{{ item.title }}</a><span><strong>{{ item.views }}</strong></span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No views recorded yet.</p>{% endif %}
+  </div>
+  <div>
+    <h3>Top Posts by Fox Nods</h3>
+    {% if top_nods %}
+    <ul>
+      {% for item in top_nods %}
+      <li><a href="{{ item.get_absolute_url }}">{{ item.title }}</a><span><strong>{{ item.nods }}</strong></span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No Fox Nods yet.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

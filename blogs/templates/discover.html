@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Discovery feed</h2>
+
+<nav aria-label="Discovery tabs" style="margin-bottom: 0.8em;">
+  <a href="/discover/?tab=trending&lang={{ lang|urlencode }}" {% if tab == 'trending' %}style="font-weight:bold;"{% endif %}>Trending</a>
+  <a href="/discover/?tab=recent&lang={{ lang|urlencode }}" {% if tab == 'recent' %}style="font-weight:bold;"{% endif %}>Most recent</a>
+  <a href="/discover/?tab=random&lang={{ lang|urlencode }}" {% if tab == 'random' %}style="font-weight:bold;"{% endif %}>Random</a>
+  <a href="/discover/?tab=blogs" {% if tab == 'blogs' %}style="font-weight:bold;"{% endif %}>Blogs</a>
+  <a href="/discover/?tab=search&lang={{ lang|urlencode }}" {% if tab == 'search' %}style="font-weight:bold;"{% endif %}>Search</a>
+</nav>
+
+{% if tab == 'search' or query %}
+<form class="search-bar" method="get" action="/discover/" role="search">
+  <input type="hidden" name="tab" value="search">
+  <input type="hidden" name="lang" value="{{ lang }}">
+  <input type="search" name="q" value="{{ query }}" placeholder="Search posts across Fox Blog..." aria-label="Search Discovery feed">
+  <button type="submit">Search</button>
+  {% if query %}<a href="/discover/" style="align-self:center; font-size:0.9em;">Clear</a>{% endif %}
+</form>
+{% endif %}
+
+{% if tab == 'blogs' %}
+  {% if blog_entries %}
+  <ul class="discover-posts">
+    {% for item in blog_entries %}
+    <li>
+      <span class="rank">#{{ item.rank }}</span>
+      <div>
+        <a href="/@{{ item.blog.slug }}/"><strong>{{ item.blog.title }}</strong></a>
+        <span class="muted">({{ item.display_url }})</span>
+        {% if item.blog.tagline %}<div><small>{{ item.blog.tagline }}</small></div>{% endif %}
+        <div><small class="muted">{{ item.blog.pub_count }} posts &middot; {{ item.blog.home_views }} home views &middot; Created {{ item.time_ago }}</small></div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No blogs created yet.</p>
+  {% endif %}
+{% else %}
+  <details class="discover-filters" {% if lang != 'all' %}open{% endif %}>
+    <summary>Filters: {% if lang == 'all' %}all languages{% else %}language = {{ lang }}{% endif %}</summary>
+    <p style="margin: 8px 0 0;">
+      <a href="/discover/?tab={{ tab }}&lang=all" {% if lang == 'all' %}style="font-weight:bold;"{% endif %}>all</a>
+      {% for code in all_languages %}
+        <a href="/discover/?tab={{ tab }}&lang={{ code|urlencode }}" {% if lang == code %}style="font-weight:bold;"{% endif %}>{{ code }}</a>
+      {% endfor %}
+    </p>
+  </details>
+
+  {% if entries %}
+  <ul class="discover-posts">
+    {% for item in entries %}
+    <li>
+      <span class="rank">#{{ item.rank }}</span>
+      <div>
+        <a href="{{ item.post.get_absolute_url }}"><strong>{{ item.post.title }}</strong></a>
+        <span class="muted">({{ item.display_url }})</span>
+        <div><small class="muted">Published {{ item.time_ago }}</small></div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <nav aria-label="Pagination" style="margin: 1.2em 0;">
+    {% if page_obj.has_previous %}
+      <a href="/discover/?tab={{ tab }}&lang={{ lang|urlencode }}&q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">&laquo; Previous</a>
+    {% endif %}
+    {% if page_obj.has_next %}
+      <a href="/discover/?tab={{ tab }}&lang={{ lang|urlencode }}&q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">Next &raquo;</a>
+    {% endif %}
+  </nav>
+  {% else %}
+  <p class="muted">No posts found for this filter yet.</p>
+  {% endif %}
+{% endif %}
+
+<p><em>Subscribe to the <a href="/discover/rss.xml">RSS feed</a></em></p>
+<p><a href="/code-of-conduct/">Code of Conduct</a></p>
+
+<hr>
+<p>This page is ranked according to the following algorithm:</p>
+<pre><code>Score = log10(max(U, 1)) + (S / (B * 86,400))
+
+Where:
+U = Fox Nods of a post
+S = Seconds since Jan 1st, 2020
+B = Buoyancy modifier (currently at {{ buoyancy }})
+
+A lower B causes older posts to sink faster with time.</code></pre>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Create your Fox Blog</h2>
+<p class="muted">Pick a handle and start publishing in seconds.</p>
+
+{% if error %}<div class="message error" role="alert">{{ error }}</div>{% endif %}
+
+<form method="post" action="/signup/">
+  {% csrf_token %}
+  <label for="username">Username</label>
+  <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+
+  <label for="blog_slug">Blog handle (your address will be <code>/@handle/</code>)</label>
+  <input id="blog_slug" name="blog_slug" type="text" placeholder="leave blank to use username">
+
+  <label for="password">Password (minimum 10 characters)</label>
+  <input id="password" name="password" type="password" minlength="10" autocomplete="new-password" required>
+
+  <label for="confirm_password">Confirm Password</label>
+  <input id="confirm_password" name="confirm_password" type="password" minlength="10" autocomplete="new-password" required>
+
+  <p style="margin-top: 14px;">
+    <button type="submit" class="primary">Create blog</button>
+    <a href="/login/" style="margin-left: 12px;">Already have an account?</a>
+  </p>
+</form>
+{% endblock %}

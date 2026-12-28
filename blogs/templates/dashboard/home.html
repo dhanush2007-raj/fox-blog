@@ -1,0 +1,50 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block content %}
+{% if notice %}<div class="message success" role="status">{{ notice }}</div>{% endif %}
+
+<div class="stat-cards">
+  <div class="stat-card"><div class="num">{{ totals.published_posts }}</div><div class="lbl">Published Posts</div></div>
+  <div class="stat-card"><div class="num">{{ totals.drafts }}</div><div class="lbl">Drafts</div></div>
+  <div class="stat-card"><div class="num">{{ totals.pages }}</div><div class="lbl">Static Pages</div></div>
+  <div class="stat-card"><div class="num">{{ totals.files }}</div><div class="lbl">Uploaded Files</div></div>
+  <div class="stat-card"><div class="num">{{ totals.total_views }}</div><div class="lbl">Unique Views</div></div>
+  <div class="stat-card"><div class="num">{{ totals.total_nods }}</div><div class="lbl">Fox Nods</div></div>
+</div>
+
+{% if totals.published_posts == 0 %}
+<p class="muted" style="font-size:0.9em;">
+  Your blog home page is live at <a href="/@{{ blog.slug }}/">/@{{ blog.slug }}/</a> (and listed under <a href="/discover/?tab=blogs">Discover &rarr; Blogs</a>). Write your first post below to appear in Trending on Discover.
+</p>
+{% endif %}
+
+<p><a class="btn primary" href="/dashboard/posts/new/">+ Write New Post</a></p>
+
+<h2>Home Page &amp; Blog Identity</h2>
+<form method="post" action="/dashboard/">
+  {% csrf_token %}
+  <div class="grid-2">
+    <div>
+      <label for="title">Blog Title</label>
+      <input id="title" name="title" type="text" value="{{ blog.title }}" required>
+    </div>
+    <div>
+      <label for="language">Default Language Code (e.g. en, kn, de)</label>
+      <input id="language" name="language" type="text" value="{{ blog.language }}">
+    </div>
+  </div>
+
+  <label for="tagline">Tagline / Meta Description</label>
+  <input id="tagline" name="tagline" type="text" value="{{ blog.tagline }}">
+
+  <label for="nav_links">Navigation Links (one per line: <code>Label|/path/</code>)</label>
+  <textarea id="nav_links" name="nav_links" rows="4" class="code-input">{{ blog.nav_links }}</textarea>
+
+  <label for="home_content">Home Page Content (Markdown)</label>
+  <textarea id="home_content" name="home_content" rows="9" class="code-input">{{ blog.home_content }}</textarea>
+
+  <label for="footer_text">Footer Text</label>
+  <input id="footer_text" name="footer_text" type="text" value="{{ blog.footer_text }}">
+
+  <p style="margin-top: 14px;"><button type="submit" class="primary">Save Home &amp; Settings</button></p>
+</form>
+{% endblock %}

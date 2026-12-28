@@ -120,6 +120,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 FOX_MAX_UPLOAD_MB = int(os.environ.get("FOX_MAX_UPLOAD_MB", "15"))
+FOX_MAINTAINER_NAME = os.environ.get("FOX_MAINTAINER_NAME", "Dhanush Raj").strip() or "Fox Blog Maintainer"
 DATA_UPLOAD_MAX_MEMORY_SIZE = FOX_MAX_UPLOAD_MB * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = FOX_MAX_UPLOAD_MB * 1024 * 1024
 STORAGES = {

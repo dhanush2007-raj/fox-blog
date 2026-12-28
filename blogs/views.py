@@ -5,6 +5,7 @@ import random
 from datetime import datetime, timezone as dt_timezone
 from typing import Any
 
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login as auth_login, logout as auth_logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -76,6 +77,7 @@ def _platform_ctx(request: HttpRequest, *, include_admin: bool = False, blog: Bl
         "fox_svg": FOX_SVG_ICON,
         "root_url": root_url,
         "blog": blog,
+        "maintainer_name": getattr(settings, "FOX_MAINTAINER_NAME", "Dhanush Raj"),
     }
 
 

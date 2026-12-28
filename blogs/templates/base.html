@@ -59,7 +59,7 @@
         <a href="{% if request.user.is_authenticated %}/dashboard/{% else %}/login/{% endif %}">Dashboard</a>
       </p>
     {% else %}
-      <p><em>Built and maintained by Dhanush Raj.</em> <span class="fox-mark fox-perked" title="Fox Blog" aria-hidden="true"></span></p>
+      <p><em>Built and maintained by {{ maintainer_name }}.</em> <span class="fox-mark fox-perked" title="Fox Blog" aria-hidden="true"></span></p>
       <p>
         <a href="/privacy/">Privacy Policy</a> |
         <a href="/terms/">Terms of Service</a> |

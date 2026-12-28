@@ -164,8 +164,8 @@ def test_signup_multiuser_isolation_crud_themes_and_real_markdown_zip_export():
 
 @pytest.mark.django_db
 def test_dot_fox_nod_toggle_discover_ranking_and_feeds():
-    user = User.objects.create_user(username="dj", password="dj-strong-password")
-    blog = Blog.objects.create(owner=user, slug="dj", title="DJ Fox")
+    user = User.objects.create_user(username="writer1", password="writer1-strong-password")
+    blog = Blog.objects.create(owner=user, slug="writer1", title="Writer Fox")
 
     now = timezone.now()
     # Post A: 3 days old with 100 nods -> score boost log10(100) = +2
@@ -213,7 +213,7 @@ def test_dot_fox_nod_toggle_discover_ranking_and_feeds():
     assert "Old Viral Post" not in kn_disc
 
     # Dot-only Fox Nod toggle (nod & un-nod) with zero cookies on public post page
-    post_resp = anon.get("/@dj/fresh-quiet/")
+    post_resp = anon.get("/@writer1/fresh-quiet/")
     assert post_resp.status_code == 200
     assert len(post_resp.cookies) == 0
     html = post_resp.content.decode("utf-8")
@@ -230,21 +230,21 @@ def test_dot_fox_nod_toggle_discover_ranking_and_feeds():
 
     # Click 1 -> Nod (1 -> 2)
     assert anon.post(f"/nod/{pid}/", {"nod_token": token}).status_code == 302
-    after_nod = anon.get("/@dj/fresh-quiet/").content.decode("utf-8")
+    after_nod = anon.get("/@writer1/fresh-quiet/").content.decode("utf-8")
     assert 'class="nod-button nodded"' in after_nod
     assert 'data-tooltip="Fox Nod (2) · Un-nod"' in after_nod
 
     # Click 2 -> Un-nod (2 -> 1)
     assert anon.post(f"/nod/{pid}/", {"nod_token": token}).status_code == 302
-    after_unnod = anon.get("/@dj/fresh-quiet/").content.decode("utf-8")
+    after_unnod = anon.get("/@writer1/fresh-quiet/").content.decode("utf-8")
     assert 'aria-pressed="false"' in after_unnod
     assert 'data-tooltip="Fox Nod (1)"' in after_unnod
 
     # Feeds, sitemap, robots, healthz
-    assert "Fresh Quiet Post" in anon.get("/@dj/rss.xml").content.decode("utf-8")
-    assert "Fresh Quiet Post" in anon.get("/@dj/atom.xml").content.decode("utf-8")
+    assert "Fresh Quiet Post" in anon.get("/@writer1/rss.xml").content.decode("utf-8")
+    assert "Fresh Quiet Post" in anon.get("/@writer1/atom.xml").content.decode("utf-8")
     assert "Old Viral Post" in anon.get("/discover/rss.xml").content.decode("utf-8")
-    assert "/@dj/fresh-quiet/" in anon.get("/sitemap.xml").content.decode("utf-8")
+    assert "/@writer1/fresh-quiet/" in anon.get("/sitemap.xml").content.decode("utf-8")
     assert "Disallow: /admin/" in anon.get("/robots.txt").content.decode("utf-8")
     assert anon.get("/healthz/").content == b"ok"
 

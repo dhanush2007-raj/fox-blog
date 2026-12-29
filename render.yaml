@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: "bash build.sh"
-    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --preload --timeout 120 --keep-alive 5"
     healthCheckPath: "/healthz/"
     envVars:
       - key: PYTHON_VERSION

@@ -93,7 +93,9 @@ def _get_or_create_user_blog(user: Any) -> Blog:
     )
 
 
-def healthz(_request: HttpRequest) -> HttpResponse:
+def healthz(request: HttpRequest) -> HttpResponse:
+    if request.method == "HEAD":
+        return HttpResponse(status=200, content_type="text/plain; charset=utf-8")
     return HttpResponse("ok", content_type="text/plain; charset=utf-8")
 
 

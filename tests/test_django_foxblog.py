@@ -247,6 +247,8 @@ def test_dot_fox_nod_toggle_discover_ranking_and_feeds():
     assert "/@writer1/fresh-quiet/" in anon.get("/sitemap.xml").content.decode("utf-8")
     assert "Disallow: /admin/" in anon.get("/robots.txt").content.decode("utf-8")
     assert anon.get("/healthz/").content == b"ok"
+    head_hz = anon.head("/healthz/")
+    assert head_hz.status_code == 200 and head_hz.content == b""
 
 
 @pytest.mark.django_db
